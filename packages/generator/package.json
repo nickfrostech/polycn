@@ -1,0 +1,12 @@
+{
+   "name": "@polycn/generator",
+   "version": "0.0.1",
+   "private": true,
+   "description": "Static registry compiler and recipe validator for PolyCN",
+   "main": "./dist/packages/generator/src/index.js",
+   "scripts": {
+      "build": "node ../../playground/node_modules/typescript/bin/tsc -p tsconfig.json && node dist/packages/generator/src/build.js",
+      "compile": "node ../../playground/node_modules/typescript/bin/tsc -p tsconfig.json",
+      "generate": "node dist/packages/generator/src/build.js"
+   }
+}
