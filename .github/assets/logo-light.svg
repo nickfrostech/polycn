@@ -1,0 +1,9 @@
+<svg width="260" height="64" viewBox="0 0 260 64" fill="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="PolyCN">
+  <g transform="translate(8, 8) scale(1.5)">
+    <rect x="3" y="3" width="11.5" height="11.5" rx="3.5" fill="#09090b" />
+    <circle cx="23.25" cy="8.75" r="5.75" fill="#09090b" fill-opacity="0.55" />
+    <rect x="3" y="17.5" width="11.5" height="11.5" rx="0.75" fill="#09090b" fill-opacity="0.82" />
+    <polygon points="17.5,17.5 25.5,17.5 29,21 29,29 21,29 17.5,25.5" fill="#09090b" />
+  </g>
+  <text x="68" y="43" fill="#09090b" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', Inter, Roboto, Helvetica, Arial, sans-serif" font-size="36" font-weight="700" letter-spacing="-1.2">PolyCN</text>
+</svg>

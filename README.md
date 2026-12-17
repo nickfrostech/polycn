@@ -1,108 +1,208 @@
-# PolyCN
+<div align="center">
+  <a href="https://github.com/nickfrostech/polycn">
+    <picture>
+      <source media="(prefers-color-scheme: dark)" srcset="./.github/assets/logo-dark.svg" />
+      <source media="(prefers-color-scheme: light)" srcset="./.github/assets/logo-light.svg" />
+      <img alt="PolyCN Logo" src="./.github/assets/logo-light.svg" width="240" />
+    </picture>
+  </a>
 
-> **One component contract. Infinite aesthetic forms.**
+  <p align="center">
+    <strong>One component contract. Infinite aesthetic forms.</strong>
+    <br />
+    A polymorphic UI component ecosystem, static registry compiler, and CLI built on
+    <a href="https://base-ui.com">Base UI</a>, <a href="https://ui.shadcn.com">shadcn/ui</a>, and <a href="https://tailwindcss.com">Tailwind CSS v4</a>.
+  </p>
 
-PolyCN (**Polymorphic Component Network**) is an open-source polymorphic UI component ecosystem, static registry compiler, and CLI built on **shadcn/ui**, **Base UI (`@base-ui/react`)**, and **Tailwind CSS v4**.
+  <p align="center">
+    <a href="https://www.npmjs.com/package/polycn">
+      <img src="https://img.shields.io/npm/v/polycn?style=flat-square&color=18181b&label=npm" alt="npm version" />
+    </a>
+    <a href="https://github.com/nickfrostech/polycn/blob/main/COMPONENTS.md">
+      <img src="https://img.shields.io/badge/components-68%20%C3%97%205%20styles-18181b?style=flat-square" alt="68 components x 5 styles" />
+    </a>
+    <a href="https://base-ui.com">
+      <img src="https://img.shields.io/badge/primitives-Base%20UI-18181b?style=flat-square" alt="Base UI" />
+    </a>
+    <a href="https://tailwindcss.com">
+      <img src="https://img.shields.io/badge/styling-Tailwind%20CSS%20v4-18181b?style=flat-square" alt="Tailwind CSS v4" />
+    </a>
+    <a href="https://github.com/nickfrostech/polycn">
+      <img src="https://img.shields.io/badge/license-MIT-18181b?style=flat-square" alt="MIT License" />
+    </a>
+  </p>
 
-Use the exact same React component API (`<Button>`, `<Card>`, `<Dialog>`, `<DataTable>`, `<Message>`, etc.) across multiple visual design systems—and hot-swap your entire app's aesthetic with a single CLI command without rewriting JSX or prop signatures.
+  <p align="center">
+    <a href="#why-polycn">Why PolyCN</a> ·
+    <a href="#design-systems">Design Systems</a> ·
+    <a href="#quick-start">Quick Start</a> ·
+    <a href="#cli-reference">CLI</a> ·
+    <a href="#component-catalog">Components</a> ·
+    <a href="#architecture">Architecture</a> ·
+    <a href="#local-development">Development</a>
+  </p>
+</div>
 
 ---
 
-## Highlights
+## Why PolyCN?
 
-- **68 Components × 5 Design Systems = 340 Compiled Registry Items** — Full shadcn/ui parity plus AI/agentic UI primitives (`Message`, `Bubble`, `Trace`, `CodeBlock`, `Questionnaire`, `Attachment`, `Marker`, `MessageScroller`).
-- **Base UI (`@base-ui/react`) Standard** — Accessible WAI-ARIA primitives without `asChild` cloning hacks, with native Floating UI positioning and modern CSS transitions.
-- **Tailwind CSS v4 Native** — OKLCH semantic color tokens, `@theme` variables, and `data-slot` attributes.
-- **Zero Runtime Overhead** — Components compile into self-contained, developer-owned `.tsx` files directly in your project's `components/ui/` directory.
-- **Instant Style Switching** — Switch between `default`, `frosted`, `crystal`, `brutal`, and `vanguard` (or mix styles per component) via `polycn switch`.
+Most UI registries couple **component behavior** with a **single visual style**. Moving from a minimal dashboard to a glassmorphic product or a brutalist landing page usually means rewriting imports, prop signatures, and JSX across your entire codebase.
+
+**PolyCN decouples component contracts from visual aesthetics:**
+
+- **Identical API Across Every Style** — `<Button>`, `<Card>`, `<Dialog>`, `<DataTable>`, and `<Message>` keep the exact same TypeScript props and accessibility semantics regardless of theme.
+- **Hot-Swap Aesthetics in One Command** — Switch your entire app between `default`, `frosted`, `crystal`, `brutal`, and `vanguard` (or mix styles per component) with `polycn switch`.
+- **Full Code Ownership & Zero Runtime Overhead** — Components compile into clean, self-contained `.tsx` files directly inside your `components/ui/` directory. No opaque runtime theme engine or vendor lock-in.
+- **Built on Base UI (`@base-ui/react`)** — Modern WAI-ARIA headless primitives with native Floating UI positioning, clean render props (no `asChild` cloning hacks), and Tailwind CSS v4 + OKLCH semantic tokens.
 
 ---
 
 ## Design Systems
 
-PolyCN separates aesthetic **Categories** from **Style IDs** so multiple styles can coexist cleanly within the same family:
+PolyCN separates broad aesthetic **categories** from specific **style IDs** so multiple styles can coexist cleanly under one family:
 
-| Style ID | Label | Category | Visual Direction |
+| Style ID | Name | Category | Visual Direction |
 | :--- | :--- | :--- | :--- |
-| `default` | **Default** | `minimal` | Clean, refined Base UI + shadcn/ui baseline |
-| `frosted` | **Frosted** | `glass` | Matte background blur (`backdrop-blur-3xl`), diffused translucency, borderless softness |
-| `crystal` | **Crystal** | `glass` | Glossy glassmorphism with specular sheen, crisp top-edge highlights, and vivid refraction |
-| `brutal` | **Brutal** | `brutalist` | Thick 2px borders, hard offset drop shadows, high-contrast surfaces |
-| `vanguard` | **Vanguard** | `gaming` | 45° chamfered tactical HUD frames (`clip-path: polygon`), monospace accents, laser glow |
+| `default` | **Default** | `minimal` | Clean, refined Base UI + shadcn/ui baseline with crisp surfaces and balanced spacing |
+| `frosted` | **Frosted** | `glass` | Matte translucent glass (`backdrop-blur-3xl`), diffused soft edges, zero glossy rim |
+| `crystal` | **Crystal** | `glass` | Clear glossy glassmorphism with diagonal specular sheen, crisp top-edge highlights, and vivid refraction |
+| `brutal` | **Brutal** | `brutalist` | Bold 2px borders, hard offset drop shadows, high-contrast surfaces, configurable radius |
+| `vanguard` | **Vanguard** | `gaming` | 45° chamfered tactical HUD frames (`clip-path: polygon`), monospace uppercase accents, laser glow |
+
+> **68 components × 5 styles = 340 compiled shadcn-compatible registry items.**
 
 ---
 
-## Quick Start (CLI)
+## Quick Start
 
-Initialize PolyCN in your React + Tailwind CSS v4 project and install components:
+### 1. Initialize PolyCN
+
+Configure `polycn.json` and register the PolyCN registry inside your project's `components.json`:
 
 ```bash
-# Initialize polycn.json and register the PolyCN registry in components.json
 pnpm dlx polycn init --style brutal
+```
 
-# Add components using your configured style
+### 2. Add Components
+
+Install one or more components using your configured default style—or override the style per component:
+
+```bash
+# Install using the default style from polycn.json
 pnpm dlx polycn add button card dialog input-group
 
-# Override style for a specific component
+# Mix in a different style for a specific component
 pnpm dlx polycn add badge --style crystal
-
-# Hot-swap all installed components to another design system
-pnpm dlx polycn switch vanguard
-
-# List available styles and components
-pnpm dlx polycn list
 ```
 
-Your application code stays identical regardless of the active style:
+### 3. Use the Standard Component Contract
+
+Your application code stays completely identical no matter which design system is active:
 
 ```tsx
-import { Button } from "@/components/ui/button";
+import { Button } from "@/components/ui/button"
+import { Card, CardHeader, CardTitle, CardDescription, CardContent } from "@/components/ui/card"
 
-export function HeroActions() {
+export function LaunchCard() {
   return (
-    <Button variant="default" size="lg">
-      Get Started
-    </Button>
-  );
+    <Card>
+      <CardHeader>
+        <CardTitle>Deploy to Production</CardTitle>
+        <CardDescription>Same JSX contract across all 5 design systems.</CardDescription>
+      </CardHeader>
+      <CardContent>
+        <Button variant="default" size="lg">
+          Ship Release
+        </Button>
+      </CardContent>
+    </Card>
+  )
 }
 ```
+
+### 4. Switch Design Systems Anytime
+
+Re-theme every installed PolyCN component in your project with a single command:
+
+```bash
+pnpm dlx polycn switch vanguard
+```
+
+---
+
+## CLI Reference
+
+```bash
+polycn init [--style <style>] [--registry <url>] [--ui-dir <path>]
+polycn add <components...> [--style <style>] [--overwrite] [--yes] [--dry-run]
+polycn switch <style> [--yes] [--dry-run]
+polycn list [--registry <url>]
+```
+
+| Command | Description |
+| :--- | :--- |
+| `polycn init` | Interactive setup for `polycn.json` and `components.json` registry registration |
+| `polycn add` | Installs one or more compiled components into your project's `components/ui/` folder |
+| `polycn switch` | Detects installed PolyCN components and swaps them to a new design system |
+| `polycn list` | Lists all available styles and registry components |
+
+| Flag | Description |
+| :--- | :--- |
+| `-s, --style <style>` | Target design style (`default`, `frosted`, `crystal`, `brutal`, `vanguard`) |
+| `-o, --overwrite` | Overwrite existing component files without prompting |
+| `-y, --yes` | Skip confirmation prompts |
+| `--dry-run` | Preview changes without writing files |
+| `-r, --registry <url>` | Override the registry base URL |
+| `--ui-dir <path>` | Override the target UI components directory |
+
+---
+
+## Component Catalog
+
+PolyCN ships **68 production components** across 8 categories (full shadcn/ui parity + AI/agentic UI primitives):
+
+| Category | Count | Included Components |
+| :--- | :---: | :--- |
+| **Foundation & Essentials** | 14 | `Button`, `Card`, `Input`, `Badge`, `Textarea`, `Label`, `Separator`, `Avatar`, `Alert`, `Progress`, `Skeleton`, `Spinner`, `Kbd`, `Empty` |
+| **Form Controls** | 6 | `Checkbox`, `Switch`, `Radio Group`, `Slider`, `Toggle`, `Toggle Group` |
+| **Disclosure & Navigation** | 4 | `Tabs`, `Accordion`, `Collapsible`, `Breadcrumb` |
+| **Overlays & Menus** | 10 | `Dialog`, `Alert Dialog`, `Sheet`, `Drawer`, `Popover`, `Tooltip`, `Hover Card`, `Dropdown Menu`, `Context Menu`, `Select` |
+| **Form Ergonomics** | 7 | `Field`, `Input Group`, `Button Group`, `Native Select`, `Input OTP`, `Item`, `Form` |
+| **Layout & Data Display** | 11 | `Table`, `Pagination`, `Scroll Area`, `Aspect Ratio`, `Menubar`, `Navigation Menu`, `Typography`, `Toast`, `Sonner`, `Resizable`, `Sidebar` |
+| **Complex Composites** | 8 | `Calendar`, `Date Picker`, `Combobox`, `Command`, `Data Table`, `Carousel`, `Chart`, `Direction` |
+| **AI & Agentic UI** | 8 | `Code Block`, `Message`, `Message Scroller`, `Bubble`, `Attachment`, `Marker`, `Questionnaire`, `Trace` |
+
+See [COMPONENTS.md](./COMPONENTS.md) for the complete inventory and Base UI primitive mapping.
 
 ---
 
 ## Architecture
 
-PolyCN decouples **behavior and API contracts** from **visual styling**:
+PolyCN compiles shared behavioral templates with design-specific static recipes at build time:
 
-```text
-registry/components/<name>/   (Shared Base UI templates + TypeScript schemas)
-            +
-registry/designs/<style>/     (Static Tailwind recipes + OKLCH tokens)
-            │
-            ▼
-   @polycn/generator          (Build-time recipe validator + registry compiler)
-            │
-            ▼
-  shadcn-compatible JSON      (340 compiled items + playground generated components)
-            │
-            ▼
-       polycn CLI             (Installs & hot-swaps developer-owned components/ui/*.tsx)
+```mermaid
+flowchart TD
+  T["registry/components/\n68 Base UI Templates & Schemas"] --> G
+  R["registry/designs/<style>/\n5 Static Recipe Packs & OKLCH Tokens"] --> G
+  G["@polycn/generator\nRecipe Validator & Static Compiler"] --> J["340 shadcn-Compatible Registry JSONs"]
+  J --> C["polycn CLI\ninit · add · switch · list"]
+  C --> U["Your Project\nsrc/components/ui/*.tsx"]
 ```
 
----
-
-## Monorepo Structure
+### Monorepo Structure
 
 ```text
 polycn/
 ├── registry/
-│   ├── components/           # 68 component schemas & templates (Base UI + Tailwind v4)
-│   └── designs/              # 5 design system packs (default, frosted, crystal, brutal, vanguard)
+│   ├── components/         # 68 component schemas & Base UI templates
+│   └── designs/            # 5 design packs (default, frosted, crystal, brutal, vanguard)
 ├── packages/
-│   ├── generator/            # @polycn/generator — recipe validator & static registry compiler
-│   └── cli/                  # polycn — CLI wrapper (init, add, switch, list)
-├── playground/               # Interactive Vite + React showcase, docs, matrix & live website demos
-├── SPECIFICATION.md          # Full architectural specification
-└── COMPONENTS.md             # Complete 68-component catalog & parity checklist
+│   ├── generator/          # @polycn/generator — recipe validator & static registry compiler
+│   └── cli/                # polycn — CLI wrapper for init, add, switch, list
+├── playground/             # Interactive Vite + React showcase, docs, style matrix & live apps
+├── SPECIFICATION.md        # Full architectural specification
+└── COMPONENTS.md           # Complete 68-component checklist & primitive mapping
 ```
 
 ---
@@ -112,31 +212,34 @@ polycn/
 Requires **Node.js >= 18** and **pnpm**.
 
 ```bash
-# Install workspace dependencies
+# 1. Install dependencies
 pnpm install
 
-# Compile all 68 × 5 registry items and generate playground components
+# 2. Compile all 68 × 5 registry items and generate playground components
 pnpm build:registry
 
-# Build the CLI package
+# 3. Build the polycn CLI
 pnpm build:cli
 
-# Run the interactive playground
+# 4. Launch the interactive playground
 pnpm dev:playground
+```
 
-# Run full build, lint, and smoke tests
-pnpm build:all
-pnpm lint
-pnpm test
+Additional workspace scripts:
+
+```bash
+pnpm build:all   # Build registry + playground production bundle
+pnpm lint        # Run oxlint across playground
+pnpm test        # Run Vitest smoke suite
 ```
 
 ---
 
 ## Documentation
 
-- [SPECIFICATION.md](./SPECIFICATION.md) — Architecture, style taxonomy, and design principles
-- [COMPONENTS.md](./COMPONENTS.md) — Full 68-component inventory and Base UI mapping
+- **[SPECIFICATION.md](./SPECIFICATION.md)** — Architecture, style taxonomy, Base UI standard, and graceful degradation policy
+- **[COMPONENTS.md](./COMPONENTS.md)** — Full 68-component catalog and parity matrix
 
 ## License
 
-MIT © Nick Frost
+MIT © [Nick Frost](https://github.com/nickfrostech)
