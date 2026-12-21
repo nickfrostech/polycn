@@ -8,7 +8,7 @@ const FRAMEWORKS = ["Next.js", "Vite", "Astro", "Remix", "TanStack Start"]
 export function FormsView({ kit }: { kit: StyleKit }) {
   const form = useForm({
     defaultValues: {
-      workspace: "Acme Studio",
+      workspace: "PolyCN Studio",
       email: "team@polycn.dev",
       bio: "Building polymorphic interfaces with Base UI and Tailwind CSS v4.",
     },

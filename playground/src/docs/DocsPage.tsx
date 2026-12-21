@@ -23,6 +23,7 @@ type DocSlug =
   | "installation"
   | "theming"
   | "cli"
+  | "contributing"
   | "esvigy"
 
 const ESVIGY_SAMPLES = [
@@ -48,6 +49,7 @@ function resolveSlug(pathname: string): DocSlug {
   if (clean === "/docs/installation") return "installation"
   if (clean === "/docs/theming") return "theming"
   if (clean === "/docs/cli") return "cli"
+  if (clean === "/docs/contributing") return "contributing"
   if (clean === "/docs/esvigy") return "esvigy"
   return "introduction"
 }
@@ -84,6 +86,13 @@ const TOC_BY_SLUG: Record<DocSlug, TocItem[]> = {
     { id: "list-cmd", label: "polycn list" },
     { id: "env-vars", label: "Custom Registry" },
   ],
+  contributing: [
+    { id: "scaffold", label: "1. Scaffold a Style" },
+    { id: "studio", label: "2. Live Studio Preview" },
+    { id: "guidelines", label: "3. Style Guidelines" },
+    { id: "validate", label: "4. Validate & Build" },
+    { id: "commands", label: "Workspace Commands" },
+  ],
   esvigy: [
     { id: "samples", label: "Live Samples" },
     { id: "install", label: "Installation" },
@@ -97,6 +106,7 @@ const NAV_ORDER: { slug: DocSlug; label: string; path: string }[] = [
   { slug: "installation", label: "Installation", path: "/docs/installation" },
   { slug: "theming", label: "Theming", path: "/docs/theming" },
   { slug: "cli", label: "CLI", path: "/docs/cli" },
+  { slug: "contributing", label: "Contribute a Style", path: "/docs/contributing" },
   { slug: "esvigy", label: "Esvigy Illustrations", path: "/docs/esvigy" },
 ]
 
@@ -207,6 +217,25 @@ pnpm dlx polycn switch brutal`}
                     </p>
                   </div>
                 ))}
+
+                <button
+                  type="button"
+                  onClick={() => onNavigate("/docs/contributing")}
+                  className="group rounded-xl border border-dashed border-border bg-card/40 p-4 text-left transition-colors hover:border-primary/60 hover:bg-muted/40"
+                >
+                  <div className="flex items-center justify-between">
+                    <span className="text-sm font-semibold text-foreground group-hover:text-primary">
+                      + Community Styles
+                    </span>
+                    <span className="rounded bg-primary/10 px-2 py-0.5 font-mono text-[10px] text-primary uppercase">
+                      open
+                    </span>
+                  </div>
+                  <p className="mt-1.5 text-xs text-muted-foreground">
+                    Create &amp; contribute your own 68-component design system
+                    with <code className="font-mono text-foreground">pnpm style:new</code>.
+                  </p>
+                </button>
               </div>
             </section>
 
@@ -711,6 +740,185 @@ pnpm dlx polycn add button --style crystal --overwrite`}
                 filename="terminal"
                 code="POLYCN_REGISTRY_URL=http://localhost:4173/r pnpm dlx polycn add button"
               />
+            </section>
+          </>
+        )}
+
+        {slug === "contributing" && (
+          <>
+            <p className="text-xs text-muted-foreground">
+              Docs / Contribute a Style
+            </p>
+            <h1 className="mt-2 text-3xl font-semibold tracking-tight text-foreground sm:text-4xl">
+              Contribute a Style
+            </h1>
+            <p className="mt-3 text-base leading-relaxed text-muted-foreground">
+              PolyCN is open to community-designed visual styles. Because every
+              component separates Base UI behavior from visual slot recipes, you
+              can author a brand-new design system in Tailwind CSS v4 without
+              writing component logic.
+            </p>
+
+            <section id="scaffold" className="mt-10 scroll-mt-24 space-y-3">
+              <h2 className="text-xl font-semibold tracking-tight text-foreground">
+                1. Scaffold Your Style
+              </h2>
+              <p className="text-sm leading-relaxed text-muted-foreground">
+                Fork the repository, clone your fork, and run the interactive
+                scaffolder. It walks you through picking your style slug,
+                display name, category, GitHub handle, and description—then
+                generates{" "}
+                <code className="rounded bg-muted px-1.5 py-0.5 font-mono text-xs text-foreground">
+                  registry/designs/&lt;your-style-slug&gt;/
+                </code>{" "}
+                with{" "}
+                <code className="font-mono text-xs text-foreground">
+                  tokens.ts
+                </code>{" "}
+                and all 68 starter recipes:
+              </p>
+              <CodeBlock
+                filename="pnpm"
+                code={`# Interactive wizard (recommended)
+pnpm style:new
+
+# Or pass flags directly
+pnpm style:new <your-style-slug> --label="<Your Style Name>" --category=<category> --author="@<your-github>"`}
+              />
+            </section>
+
+            <section id="studio" className="mt-12 scroll-mt-24 space-y-3">
+              <h2 className="text-xl font-semibold tracking-tight text-foreground">
+                2. Preview Live in Studio
+              </h2>
+              <p className="text-sm leading-relaxed text-muted-foreground">
+                Launch the fast dev-only{" "}
+                <code className="rounded bg-muted px-1.5 py-0.5 font-mono text-xs text-foreground">
+                  /studio
+                </code>{" "}
+                workbench. It compiles only your style (68 components in under a
+                second), watches{" "}
+                <code className="font-mono text-xs text-foreground">
+                  registry/designs/&lt;slug&gt;/
+                </code>{" "}
+                on save, and lets you compare side-by-side against{" "}
+                <code className="font-mono text-xs text-foreground">
+                  default
+                </code>
+                :
+              </p>
+              <CodeBlock
+                filename="pnpm"
+                code={`pnpm dev:style <your-style-slug>
+
+# Or run without arguments for an interactive style picker:
+pnpm dev:style`}
+              />
+            </section>
+
+            <section id="guidelines" className="mt-12 scroll-mt-24 space-y-3">
+              <h2 className="text-xl font-semibold tracking-tight text-foreground">
+                3. Style Guidelines
+              </h2>
+              <ul className="list-disc space-y-2 pl-5 text-sm leading-relaxed text-muted-foreground">
+                <li>
+                  <strong className="font-medium text-foreground">
+                    100% Component Parity:
+                  </strong>{" "}
+                  Every contributed style must implement all 68 components and
+                  every required slot so{" "}
+                  <code className="font-mono text-xs text-foreground">
+                    polycn switch
+                  </code>{" "}
+                  never breaks an app.
+                </li>
+                <li>
+                  <strong className="font-medium text-foreground">
+                    Theme Tokens & Dark Mode:
+                  </strong>{" "}
+                  Use{" "}
+                  <code className="font-mono text-xs text-foreground">
+                    var(--primary)
+                  </code>
+                  ,{" "}
+                  <code className="font-mono text-xs text-foreground">
+                    var(--card)
+                  </code>
+                  , and{" "}
+                  <code className="font-mono text-xs text-foreground">
+                    var(--border)
+                  </code>{" "}
+                  so your style automatically adapts to all 5 color palettes and
+                  dark mode.
+                </li>
+                <li>
+                  <strong className="font-medium text-foreground">
+                    Tailwind v4 Bracket Selectors:
+                  </strong>{" "}
+                  Use bracketed state variants like{" "}
+                  <code className="font-mono text-xs text-foreground">
+                    data-[open]:
+                  </code>{" "}
+                  and{" "}
+                  <code className="font-mono text-xs text-foreground">
+                    data-[checked]:
+                  </code>
+                  .
+                </li>
+              </ul>
+            </section>
+
+            <section id="validate" className="mt-12 scroll-mt-24 space-y-3">
+              <h2 className="text-xl font-semibold tracking-tight text-foreground">
+                4. Validate &amp; Compile
+              </h2>
+              <p className="text-sm leading-relaxed text-muted-foreground">
+                Before opening a pull request, run the strict completeness
+                validator and registry compiler:
+              </p>
+              <CodeBlock
+                filename="pnpm"
+                code={`pnpm run validate:styles
+pnpm run build:registry
+pnpm run test`}
+              />
+            </section>
+
+            <section id="commands" className="mt-12 scroll-mt-24 space-y-3">
+              <h2 className="text-xl font-semibold tracking-tight text-foreground">
+                Workspace Commands
+              </h2>
+              <div className="overflow-x-auto rounded-xl border border-border/80">
+                <table className="w-full text-left text-xs">
+                  <thead className="border-b border-border/70 bg-muted/40 text-muted-foreground">
+                    <tr>
+                      <th className="px-3.5 py-2.5 font-medium">Command</th>
+                      <th className="px-3.5 py-2.5 font-medium">What It Does</th>
+                    </tr>
+                  </thead>
+                  <tbody className="divide-y divide-border/60">
+                    {[
+                      ["pnpm style:new", "Interactive wizard to scaffold a new style folder"],
+                      ["pnpm dev:style <slug>", "Fast single-style watch + dev-only /studio workbench"],
+                      ["pnpm validate:styles", "Checks 68/68 component & slot completeness"],
+                      ["pnpm build:registry", "Compiles all styles to dist/r/ + playground/src/generated/"],
+                      ["pnpm dev:playground", "Starts the full PolyCN website locally"],
+                      ["pnpm build:playground", "Type-checks and builds the production site"],
+                      ["pnpm build:cli", "Compiles the polycn CLI package"],
+                      ["pnpm lint / pnpm test", "Runs oxlint and the Vitest smoke suite"],
+                    ].map(([cmd, desc]) => (
+                      <tr key={cmd}>
+                        <td className="px-3.5 py-2 font-mono text-[11px] whitespace-nowrap text-foreground">
+                          {cmd}
+                        </td>
+                        <td className="px-3.5 py-2 text-muted-foreground">
+                          {desc}
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
             </section>
           </>
         )}

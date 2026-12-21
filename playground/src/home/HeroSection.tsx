@@ -44,19 +44,19 @@ export function HeroSection({
           {kit ? (
             <kit.Button.Button
               size="lg"
-              onClick={() => onNavigate("/examples")}
+              onClick={() => onNavigate("/components")}
               className="h-11 gap-2 px-6"
             >
-              <span>Explore Examples</span>
+              <span>Browse Components</span>
               <ArrowRight className="size-4" />
             </kit.Button.Button>
           ) : (
             <button
               type="button"
-              onClick={() => onNavigate("/examples")}
+              onClick={() => onNavigate("/components")}
               className="inline-flex h-11 items-center gap-2 rounded-md bg-foreground px-6 text-sm font-medium text-background shadow-sm transition-opacity hover:opacity-90"
             >
-              <span>Explore Examples</span>
+              <span>Browse Components</span>
               <ArrowRight className="size-4" />
             </button>
           )}
@@ -67,18 +67,18 @@ export function HeroSection({
             <kit.Button.Button
               variant="outline"
               size="lg"
-              onClick={() => onNavigate("/components")}
+              onClick={() => onNavigate("/docs/contributing")}
               className="h-11 gap-2 px-6"
             >
-              <span>Browse Components</span>
+              <span>Add Your Style</span>
             </kit.Button.Button>
           ) : (
             <button
               type="button"
-              onClick={() => onNavigate("/components")}
+              onClick={() => onNavigate("/docs/contributing")}
               className="inline-flex h-11 items-center gap-2 rounded-md border border-border bg-card px-6 text-sm font-medium text-foreground transition-colors hover:bg-muted"
             >
-              <span>Browse Components</span>
+              <span>Add Your Style</span>
             </button>
           )}
         </div>

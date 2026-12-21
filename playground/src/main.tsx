@@ -7,6 +7,9 @@ import HomePage from "./home/HomePage"
 const DocsPage = lazy(() => import("./docs/DocsPage"))
 const ComponentsPage = lazy(() => import("./components-page/ComponentsPage"))
 const WebsiteApp = lazy(() => import("./website/WebsiteApp"))
+const StudioPage = import.meta.env.DEV
+  ? lazy(() => import("./studio/StudioPage"))
+  : null
 
 function PageLoader({ label }: { label: string }) {
   return (
@@ -30,6 +33,36 @@ function Router() {
     document.documentElement.classList.toggle("dark", isDark)
   }, [isDark])
 
+  useEffect(() => {
+    const clean = pathname.replace(/\/+$/, "") || "/"
+    const titles: Record<string, string> = {
+      "/": "PolyCN — Ship Any Aesthetic With Your AI",
+      "/docs": "Introduction — PolyCN Docs",
+      "/docs/story": "Story — PolyCN Docs",
+      "/docs/installation": "Installation — PolyCN Docs",
+      "/docs/theming": "Theming — PolyCN Docs",
+      "/docs/cli": "CLI Reference — PolyCN Docs",
+      "/docs/contributing": "Contribute a Style — PolyCN Docs",
+      "/docs/esvigy": "Esvigy Illustrations — PolyCN Docs",
+      "/components": "Components (68) — PolyCN",
+      "/examples": "Examples — PolyCN",
+    }
+    if (titles[clean]) {
+      document.title = titles[clean]
+    } else if (clean.startsWith("/components/")) {
+      const slug = decodeURIComponent(clean.slice("/components/".length))
+      const label = slug
+        .split("-")
+        .map((w) => w.charAt(0).toUpperCase() + w.slice(1))
+        .join(" ")
+      document.title = `${label} — PolyCN Components`
+    } else if (clean.startsWith("/studio")) {
+      document.title = "Style Studio — PolyCN Dev"
+    } else {
+      document.title = "PolyCN — Ship Any Aesthetic With Your AI"
+    }
+  }, [pathname])
+
   const navigate = (to: string) => {
     if (to === window.location.pathname) return
     window.history.pushState({}, "", to)
@@ -38,6 +71,18 @@ function Router() {
   }
 
   const toggleDark = () => setIsDark((d) => !d)
+
+  if (import.meta.env.DEV && StudioPage && pathname.startsWith("/studio")) {
+    return (
+      <Suspense fallback={<PageLoader label="Style Studio" />}>
+        <StudioPage
+          onNavigate={navigate}
+          isDark={isDark}
+          onToggleDark={toggleDark}
+        />
+      </Suspense>
+    )
+  }
 
   if (pathname.startsWith("/docs")) {
     return (

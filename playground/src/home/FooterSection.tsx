@@ -8,7 +8,7 @@ export function FooterSection({
   onSelectStyle,
 }: {
   onNavigate: (path: string) => void
-  onSelectStyle: (style: StyleId) => void
+  onSelectStyle?: (style: StyleId) => void
 }) {
   return (
     <footer className="w-full border-t border-border/60 bg-background/70">
@@ -34,8 +34,12 @@ export function FooterSection({
                 <button
                   type="button"
                   onClick={() => {
-                    onSelectStyle(s.id)
-                    window.scrollTo({ top: 0, behavior: "smooth" })
+                    if (onSelectStyle) {
+                      onSelectStyle(s.id)
+                      window.scrollTo({ top: 0, behavior: "smooth" })
+                    } else {
+                      onNavigate("/components")
+                    }
                   }}
                   className="transition-colors hover:text-foreground"
                 >
@@ -76,6 +80,15 @@ export function FooterSection({
                 className="transition-colors hover:text-foreground"
               >
                 Examples
+              </button>
+            </li>
+            <li>
+              <button
+                type="button"
+                onClick={() => onNavigate("/docs/contributing")}
+                className="transition-colors hover:text-foreground"
+              >
+                Contribute a Style
               </button>
             </li>
           </ul>

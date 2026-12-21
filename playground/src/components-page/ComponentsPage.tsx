@@ -302,8 +302,8 @@ export default function ComponentsPage({
       isDark={isDark}
       onToggleDark={onToggleDark}
     >
-      {/* Persistent Centered Style / Color / Radius Changer */}
-      <div className="sticky top-14 z-20 -mx-2 bg-background/90 px-2 pt-4 pb-1 backdrop-blur-md">
+      {/* Persistent Centered Style / Color / Radius Changer (non-sticky on mobile) */}
+      <div className="z-20 -mx-2 bg-background/90 px-2 pt-4 pb-1 backdrop-blur-md md:sticky md:top-14">
         <div className="flex flex-wrap items-center justify-center gap-x-5 gap-y-3">
           {/* Underline Style Tabs */}
           <div className="flex flex-wrap items-center gap-4">
