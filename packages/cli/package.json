@@ -1,29 +1,44 @@
 {
-   "name": "polycn",
-   "version": "0.1.0",
-   "description": "Polymorphic UI CLI — install and hot-swap PolyCN design styles on top of shadcn/ui & Base UI.",
-   "license": "MIT",
-   "bin": {
-      "polycn": "./dist/index.js"
-   },
-   "files": [
-      "dist",
-      "README.md"
-   ],
-   "scripts": {
-      "build": "node ../../playground/node_modules/typescript/bin/tsc -p tsconfig.json",
-      "dev": "node ./dist/index.js"
-   },
-   "engines": {
-      "node": ">=18"
-   },
-   "keywords": [
-      "polycn",
-      "shadcn",
-      "base-ui",
-      "tailwindcss",
-      "ui",
-      "cli",
-      "design-system"
-   ]
+  "name": "polycn",
+  "version": "0.1.0",
+  "description": "Polymorphic UI CLI — install and hot-swap PolyCN design styles on top of shadcn/ui & Base UI.",
+  "license": "MIT",
+  "author": "Nick Frost <https://github.com/nickfrostech>",
+  "homepage": "https://polycn.dev",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/nickfrostech/polycn.git",
+    "directory": "packages/cli"
+  },
+  "bugs": {
+    "url": "https://github.com/nickfrostech/polycn/issues"
+  },
+  "bin": {
+    "polycn": "./dist/index.js"
+  },
+  "files": [
+    "dist",
+    "README.md"
+  ],
+  "publishConfig": {
+    "access": "public"
+  },
+  "scripts": {
+    "build": "node ../../playground/node_modules/typescript/bin/tsc -p tsconfig.json",
+    "prepublishOnly": "pnpm run build",
+    "dev": "node ./dist/index.js"
+  },
+  "engines": {
+    "node": ">=18"
+  },
+  "keywords": [
+    "polycn",
+    "shadcn",
+    "base-ui",
+    "tailwindcss",
+    "ui",
+    "cli",
+    "design-system",
+    "registry"
+  ]
 }

@@ -1,23 +1,127 @@
-# PolyCN
+<div align="center">
+  <a href="https://github.com/nickfrostech/polycn">
+    <img src="https://raw.githubusercontent.com/nickfrostech/polycn/main/playground/public/logo.png" alt="PolyCN Logo" width="84" height="84" />
+  </a>
 
-> **Polymorphic UI Component Ecosystem**
-> One Component Contract. Infinite Aesthetic Forms.
+  <h1>polycn</h1>
 
-PolyCN is an open-source design system platform and component registry built on top of the shadcn/ui ecosystem and Base UI (`@base-ui/react`).
+  <p>
+    <strong>One component contract. Different design styles.</strong><br />
+    Zero-dependency CLI to install and hot-swap polymorphic UI components across Minimal, Glassmorphism, Neobrutalism, Gamified &amp; more.
+  </p>
 
-It allows developers to use the exact same component API (`<Button>`, `<Card>`, `<Input>`, `<Dialog>`) across multiple visual design styles (Clean, Glass, Neobrutalism, Game HUD, Retro Pixel) without rewriting their application UI.
+  <p>
+    <a href="https://www.npmjs.com/package/polycn">
+      <img src="https://img.shields.io/npm/v/polycn?style=flat-square&color=18181b&label=npm" alt="npm version" />
+    </a>
+    <a href="https://www.npmjs.com/package/polycn">
+      <img src="https://img.shields.io/npm/dm/polycn?style=flat-square&color=18181b&label=downloads" alt="npm downloads" />
+    </a>
+    <a href="https://github.com/nickfrostech/polycn">
+      <img src="https://img.shields.io/badge/components-68%20%C3%97%205%20styles-18181b?style=flat-square" alt="68 components x 5 styles" />
+    </a>
+    <a href="https://base-ui.com">
+      <img src="https://img.shields.io/badge/primitives-Base%20UI-18181b?style=flat-square" alt="Base UI" />
+    </a>
+    <a href="https://tailwindcss.com">
+      <img src="https://img.shields.io/badge/styling-Tailwind%20CSS%20v4-18181b?style=flat-square" alt="Tailwind CSS v4" />
+    </a>
+    <a href="https://nodejs.org">
+      <img src="https://img.shields.io/badge/node-%3E%3D18-18181b?style=flat-square" alt="Node >= 18" />
+    </a>
+    <a href="https://github.com/nickfrostech/polycn/blob/main/LICENSE">
+      <img src="https://img.shields.io/badge/license-MIT-18181b?style=flat-square" alt="MIT License" />
+    </a>
+  </p>
+</div>
 
-## Features
+---
 
-- **Base UI Foundation:** Built on `@base-ui/react` by MUI & Floating UI.
-- **Tailwind CSS v4 Native:** 100% OKLCH color token palettes & CSS variables.
-- **Zero Runtime Overhead:** Code is owned by the developer and lives directly in your project.
-- **Style Switching:** Re-theme your entire application with a single CLI command.
+## Quick Start
 
-## Repository & Documentation
+```bash
+# 1. Initialize PolyCN in your project and pick an aesthetic
+pnpm dlx polycn init --style brutal
 
-- **GitHub:** [https://github.com/nickfrostech/polycn](https://github.com/nickfrostech/polycn)
+# 2. Install components on demand (resolves transitive dependencies automatically)
+pnpm dlx polycn add button card dialog input-group
 
-## License
+# 3. Hot-swap your entire app to another style without changing any imports
+pnpm dlx polycn switch crystal
+```
 
-MIT © Nick Frost
+*(Works with `pnpm dlx`, `npx`, `bunx`, or global install via `pnpm add -g polycn`.)*
+
+---
+
+## Commands
+
+| Command | Description |
+| :--- | :--- |
+| `polycn init` | Creates `polycn.json` and registers `@polycn` in `components.json` |
+| `polycn add <components...>` | Installs one or more components in your active style (or `--style <style>`) |
+| `polycn switch <style>` | Re-installs every installed component in a new style and updates `polycn.json` |
+| `polycn list` | Lists all 68 available components and marks installed ones |
+
+### Common Flags
+
+```bash
+# Override style for a single component
+pnpm dlx polycn add badge --style vanguard
+
+# Overwrite existing component files without prompting
+pnpm dlx polycn add button --overwrite --yes
+
+# Preview changes without writing files
+pnpm dlx polycn switch frosted --dry-run
+
+# Point to a custom or self-hosted registry
+pnpm dlx polycn init --registry https://your-domain.com/r
+```
+
+---
+
+## Built-In Design Styles
+
+Every component keeps identical React props, slots, and `@base-ui/react` accessibility semantics across all styles:
+
+| Style ID | Category | Visual Direction |
+| :--- | :--- | :--- |
+| `default` | `minimal` | Clean, refined Base UI + shadcn/ui baseline |
+| `frosted` | `glass` | Matte translucent frosted blur with soft diffused edges |
+| `crystal` | `glass` | Clear specular glassmorphism with crisp rim highlights |
+| `brutal` | `brutalist` | Bold 2px borders, selective hard offset shadows, configurable radius |
+| `vanguard` | `gaming` | 45° chamfered tactical HUD frames, monospace accents, laser glow |
+
+---
+
+## Using Directly with `shadcn` CLI
+
+PolyCN emits standard shadcn v3 static JSON, so you can also install directly via the `@polycn` namespace in `components.json`:
+
+```json
+{
+  "registries": {
+    "@polycn": "https://polycn.dev/r/{name}.json"
+  }
+}
+```
+
+```bash
+pnpm dlx shadcn@latest add @polycn/brutal/button
+pnpm dlx shadcn@latest add @polycn/vanguard/dialog
+```
+
+---
+
+## Companion Illustrations
+
+Pair PolyCN's `<Empty />` and onboarding surfaces with [**Esvigy**](https://esvigy.vercel.app) (`@esvigy/react`) using `color="var(--primary)"` and `secondaryColor="var(--muted)"` so illustrations automatically adapt to your PolyCN theme and dark mode.
+
+---
+
+## Links
+
+- **GitHub:** https://github.com/nickfrostech/polycn
+- **Contributing a Style:** https://github.com/nickfrostech/polycn/blob/main/CONTRIBUTING.md
+- **License:** MIT © [Nick Frost](https://github.com/nickfrostech)
