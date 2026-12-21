@@ -39,6 +39,7 @@
     <a href="#cli-reference">CLI</a> ·
     <a href="#component-catalog">Components</a> ·
     <a href="#architecture">Architecture</a> ·
+    <a href="#contributing-styles">Contribute a Style</a> ·
     <a href="#local-development">Development</a>
   </p>
 </div>
@@ -225,13 +226,34 @@ pnpm build:cli
 pnpm dev:playground
 ```
 
-Additional workspace scripts:
+### Central Command Reference
+
+| Command | What It Does |
+| :--- | :--- |
+| `pnpm style:new` | Interactive wizard to scaffold a new community style (`registry/designs/<slug>/`) |
+| `pnpm dev:style <slug>` | Fast single-style compile + file watcher + dev-only `/studio` workbench |
+| `pnpm validate:styles` | Validates every style implements 68/68 components and all required slots |
+| `pnpm build:registry` | Compiles all styles into `dist/r/` static JSON + `playground/src/generated/` |
+| `pnpm build:registry -- --style=<slug>` | Fast-compiles only `<slug>` (68 items) without rebuilding other styles |
+| `pnpm build:cli` | Compiles the `polycn` CLI (`packages/cli`) |
+| `pnpm dev:playground` | Launches the full PolyCN website (`/`, `/docs`, `/components`, `/examples`) |
+| `pnpm build:playground` | Runs TypeScript check + Vite production build for `playground/` |
+| `pnpm build:all` | Rebuilds the full registry + production playground bundle |
+| `pnpm lint` | Runs `oxlint` across `playground/` |
+| `pnpm test` | Runs the Vitest smoke test suite |
+
+---
+
+## Contributing Styles
+
+Want to contribute your own design system to PolyCN? Fork the repo, run the interactive style wizard, validate all 68 components, and open a PR:
 
 ```bash
-pnpm build:all   # Build registry + playground production bundle
-pnpm lint        # Run oxlint across playground
-pnpm test        # Run Vitest smoke suite
+pnpm style:new
+pnpm run validate:styles
 ```
+
+See **[CONTRIBUTING.md](./CONTRIBUTING.md)** for the complete authoring guidelines and PR checklist.
 
 ---
 
@@ -239,6 +261,7 @@ pnpm test        # Run Vitest smoke suite
 
 - **[SPECIFICATION.md](./SPECIFICATION.md)** — Architecture, style taxonomy, Base UI standard, and graceful degradation policy
 - **[COMPONENTS.md](./COMPONENTS.md)** — Full 68-component catalog and parity matrix
+- **[CONTRIBUTING.md](./CONTRIBUTING.md)** — How to scaffold, validate, and submit a community design style
 
 ## License
 
