@@ -7,7 +7,7 @@ export const traceSchema: ComponentSchema = {
     "Agent reasoning and tool-call execution trace timeline with status indicators and expandable step details.",
   targetPath: "ui/trace.tsx",
   dependencies: ["lucide-react"],
-  registryDependencies: [],
+  registryDependencies: ["spinner"],
   requiredSlots: [
     "root",
     "item",

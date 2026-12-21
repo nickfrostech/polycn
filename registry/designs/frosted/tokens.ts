@@ -4,6 +4,9 @@ export const frostedTokens: DesignTokens = {
   style: "frosted",
   label: "Frosted",
   category: "glass",
+  tier: "core",
+  author: "PolyCN Core",
+  authorUrl: "https://github.com/nickfrostech/polycn",
   description:
     "Pure matte background-blur surfaces with soft diffused translucency and zero glossy outlines.",
   cssVars: {

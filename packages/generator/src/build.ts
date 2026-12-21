@@ -4,6 +4,7 @@ import {
   COMPONENTS,
   DESIGN_STYLES,
   DESIGN_TOKENS,
+  type DesignStyle,
 } from "../../../registry/index"
 import { compileAll } from "./index"
 
@@ -11,13 +12,37 @@ function ensureDir(dirPath: string) {
   fs.mkdirSync(dirPath, { recursive: true })
 }
 
+function parseStyleFlag(argv: string[]): DesignStyle | undefined {
+  for (let i = 2; i < argv.length; i++) {
+    const arg = argv[i]
+    if (arg.startsWith("--style=")) {
+      return arg.slice("--style=".length).trim() as DesignStyle
+    }
+    if (arg === "--style" && argv[i + 1]) {
+      return argv[i + 1].trim() as DesignStyle
+    }
+  }
+  return undefined
+}
+
 function main() {
   // Resolve monorepo root (this file runs from packages/generator/dist/packages/generator/src/build.js)
   const repoRoot = path.resolve(__dirname, "../../../../../..")
   const registryOutDir = path.join(repoRoot, "dist", "r")
+  const playgroundPublicRegDir = path.join(repoRoot, "playground", "public", "r")
   const playgroundGenDir = path.join(repoRoot, "playground", "src", "generated")
 
-  const { entries, warnings, errors } = compileAll()
+  const onlyStyle = parseStyleFlag(process.argv)
+  if (onlyStyle && !DESIGN_STYLES.includes(onlyStyle)) {
+    console.error(
+      `[PolyCN Generator] Unknown style "${onlyStyle}". Available: ${DESIGN_STYLES.join(", ")}`
+    )
+    process.exit(1)
+  }
+
+  const { entries, warnings, errors } = compileAll(
+    onlyStyle ? { style: onlyStyle } : undefined
+  )
 
   if (warnings.length > 0) {
     console.warn("\n[PolyCN Generator] Warnings:")
@@ -36,18 +61,18 @@ function main() {
 
   // Clean & recreate output directories
   ensureDir(registryOutDir)
+  ensureDir(playgroundPublicRegDir)
   ensureDir(playgroundGenDir)
 
   for (const entry of entries) {
-    // 1. Write static shadcn-compliant registry JSON: dist/r/{style}/{component}.json
+    // 1. Write static shadcn-compliant registry JSON: dist/r/{style}/{component}.json + playground/public/r/{style}/{component}.json
     const styleJsonDir = path.join(registryOutDir, entry.style)
+    const publicStyleJsonDir = path.join(playgroundPublicRegDir, entry.style)
     ensureDir(styleJsonDir)
-    const jsonPath = path.join(styleJsonDir, `${entry.component}.json`)
-    fs.writeFileSync(
-      jsonPath,
-      JSON.stringify(entry.registryItem, null, 2) + "\n",
-      "utf8"
-    )
+    ensureDir(publicStyleJsonDir)
+    const serialized = JSON.stringify(entry.registryItem, null, 2) + "\n"
+    fs.writeFileSync(path.join(styleJsonDir, `${entry.component}.json`), serialized, "utf8")
+    fs.writeFileSync(path.join(publicStyleJsonDir, `${entry.component}.json`), serialized, "utf8")
 
     // 2. Write compiled TSX into playground/src/generated/{style}/{component}.tsx
     const stylePlayDir = path.join(playgroundGenDir, entry.style)
@@ -57,17 +82,38 @@ function main() {
     fs.writeFileSync(tsxPath, header + entry.tsxContent, "utf8")
   }
 
+  if (onlyStyle) {
+    console.log(
+      `[PolyCN Generator] Fast-compiled ${entries.length} items for style "${onlyStyle}".`
+    )
+    console.log(
+      `  -> Static JSON:  ${path.relative(repoRoot, path.join(registryOutDir, onlyStyle))}`
+    )
+    console.log(
+      `  -> Playground:   ${path.relative(repoRoot, path.join(playgroundGenDir, onlyStyle))}`
+    )
+    return
+  }
+
+  const styleCatalog = DESIGN_STYLES.map((style) => ({
+    id: style,
+    label: DESIGN_TOKENS[style].label,
+    category: DESIGN_TOKENS[style].category,
+    tier: DESIGN_TOKENS[style].tier ?? "community",
+    author: DESIGN_TOKENS[style].author ?? "Community",
+    ...(DESIGN_TOKENS[style].authorUrl
+      ? { authorUrl: DESIGN_TOKENS[style].authorUrl }
+      : {}),
+    description: DESIGN_TOKENS[style].description,
+    componentCount: Object.keys(COMPONENTS).length,
+  }))
+
   // 3. Write master registry index: dist/r/index.json
   const catalog = {
     name: "polycn",
     homepage: "https://polycn.dev",
     repository: "https://github.com/nickfrostech/polycn",
-    styles: DESIGN_STYLES.map((style) => ({
-      id: style,
-      label: DESIGN_TOKENS[style].label,
-      category: DESIGN_TOKENS[style].category,
-      description: DESIGN_TOKENS[style].description,
-    })),
+    styles: styleCatalog,
     components: Object.values(COMPONENTS).map(({ schema }) => ({
       name: schema.name,
       title: schema.title,
@@ -77,11 +123,23 @@ function main() {
     generatedAt: new Date().toISOString(),
   }
 
-  fs.writeFileSync(
-    path.join(registryOutDir, "index.json"),
-    JSON.stringify(catalog, null, 2) + "\n",
-    "utf8"
-  )
+  const indexJson = JSON.stringify(catalog, null, 2) + "\n"
+  fs.writeFileSync(path.join(registryOutDir, "index.json"), indexJson, "utf8")
+  fs.writeFileSync(path.join(playgroundPublicRegDir, "index.json"), indexJson, "utf8")
+
+  // 3b. Write styles catalog for CLI & community discovery: dist/r/styles.json
+  const stylesJson =
+    JSON.stringify(
+      {
+        name: "polycn",
+        styles: styleCatalog,
+        generatedAt: catalog.generatedAt,
+      },
+      null,
+      2
+    ) + "\n"
+  fs.writeFileSync(path.join(registryOutDir, "styles.json"), stylesJson, "utf8")
+  fs.writeFileSync(path.join(playgroundPublicRegDir, "styles.json"), stylesJson, "utf8")
 
   // 4. Write shadcn v3 root registry manifest: dist/r/registry.json
   const shadcnRegistry = {
@@ -104,16 +162,15 @@ function main() {
     })),
   }
 
-  fs.writeFileSync(
-    path.join(registryOutDir, "registry.json"),
-    JSON.stringify(shadcnRegistry, null, 2) + "\n",
-    "utf8"
-  )
+  const registryJson = JSON.stringify(shadcnRegistry, null, 2) + "\n"
+  fs.writeFileSync(path.join(registryOutDir, "registry.json"), registryJson, "utf8")
+  fs.writeFileSync(path.join(playgroundPublicRegDir, "registry.json"), registryJson, "utf8")
 
   console.log(
     `[PolyCN Generator] Compiled ${entries.length} registry items (${DESIGN_STYLES.length} styles x ${Object.keys(COMPONENTS).length} components).`
   )
   console.log(`  -> Static JSON:  ${path.relative(repoRoot, registryOutDir)}`)
+  console.log(`  -> Public /r/:   ${path.relative(repoRoot, playgroundPublicRegDir)}`)
   console.log(`  -> Playground:   ${path.relative(repoRoot, playgroundGenDir)}`)
 }
 

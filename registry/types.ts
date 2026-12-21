@@ -6,6 +6,10 @@ export const DESIGN_CATEGORIES = [
 	"brutalist",
 	"gaming",
 	"retro",
+	"editorial",
+	"organic",
+	"neon",
+	"custom",
 ] as const;
 
 export type DesignCategory = (typeof DESIGN_CATEGORIES)[number];
@@ -20,11 +24,19 @@ export const DESIGN_STYLES = [
 
 export type DesignStyle = (typeof DESIGN_STYLES)[number];
 
+export type StyleTier = "core" | "community";
+
 export interface DesignTokens {
 	style: DesignStyle;
 	label: string;
 	category: DesignCategory;
 	description: string;
+	/** "core" for built-in PolyCN styles, "community" for open-source contributor styles */
+	tier?: StyleTier;
+	/** Author display name or GitHub handle (e.g. "@username") */
+	author?: string;
+	/** Author GitHub or portfolio URL */
+	authorUrl?: string;
 	/** Optional npm dependencies required across this entire design style */
 	dependencies?: string[];
 	cssVars?: {

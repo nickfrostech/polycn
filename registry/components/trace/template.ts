@@ -12,11 +12,11 @@ import {
   CheckCircle2Icon,
   ChevronRightIcon,
   CircleDotIcon,
-  Loader2Icon,
   XCircleIcon,
 } from "lucide-react"
 
 import { cn } from "@/lib/utils"
+import { Spinner } from "./spinner"
 
 type TraceStatus = "pending" | "running" | "success" | "error"
 
@@ -49,7 +49,7 @@ function TraceItem({
 
   const icon =
     status === "running" ? (
-      <Loader2Icon className="size-3.5 animate-spin text-primary" />
+      <Spinner className="size-3.5 text-primary" />
     ) : status === "error" ? (
       <XCircleIcon className="size-3.5 text-destructive" />
     ) : status === "pending" ? (

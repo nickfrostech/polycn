@@ -4,6 +4,9 @@ export const crystalTokens: DesignTokens = {
   style: "crystal",
   label: "Crystal",
   category: "glass",
+  tier: "core",
+  author: "PolyCN Core",
+  authorUrl: "https://github.com/nickfrostech/polycn",
   description:
     "Clear glossy glassmorphism with diagonal specular light sheen, crisp inset rims, and vivid backdrop refraction.",
   cssVars: {

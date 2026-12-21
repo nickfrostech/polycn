@@ -125,14 +125,23 @@ export interface BuildResult {
   errors: string[]
 }
 
-export function compileAll(): BuildResult {
+export function compileAll(options?: { style?: DesignStyle }): BuildResult {
   const entries: CompiledEntry[] = []
   const allWarnings: string[] = []
   const allErrors: string[] = []
 
-  for (const style of DESIGN_STYLES) {
+  const targetStyles: readonly DesignStyle[] = options?.style
+    ? [options.style]
+    : DESIGN_STYLES
+
+  for (const style of targetStyles) {
     const tokens = DESIGN_TOKENS[style]
     const styleRecipes = RECIPES[style]
+
+    if (!tokens) {
+      allErrors.push(`Unknown style "${style}". Available: ${DESIGN_STYLES.join(", ")}`)
+      continue
+    }
 
     for (const [componentName, registered] of Object.entries(COMPONENTS)) {
       const recipe = styleRecipes?.[componentName]
