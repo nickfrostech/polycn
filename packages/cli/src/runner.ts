@@ -4,7 +4,7 @@ import {
   normalizeRegistryUrl,
   type PackageManager,
   type StyleId,
-} from "./config"
+} from "./config.js"
 
 export interface ShadcnAddOptions {
   cwd: string

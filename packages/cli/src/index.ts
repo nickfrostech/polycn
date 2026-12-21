@@ -1,6 +1,16 @@
 #!/usr/bin/env node
 
-import * as readline from "readline/promises"
+import {
+  autocompleteMultiselect,
+  cancel,
+  intro,
+  isCancel,
+  log,
+  note,
+  outro,
+  select,
+  spinner,
+} from "@clack/prompts"
 import {
   CONFIG_FILENAME,
   DEFAULT_REGISTRY,
@@ -14,15 +24,21 @@ import {
   registerPolycnInComponentsJson,
   writeConfig,
   type StyleId,
-} from "./config"
-import { runShadcnAdd } from "./runner"
+} from "./config.js"
+import { runShadcnAdd } from "./runner.js"
 
-const VERSION = "0.1.0"
+const VERSION = "0.1.2"
 
 interface ParsedArgs {
   command: string
   positionals: string[]
   flags: Record<string, string | boolean>
+}
+
+interface CatalogComponent {
+  name: string
+  title?: string
+  description?: string
 }
 
 function parseArgs(argv: string[]): ParsedArgs {
@@ -68,71 +84,96 @@ PolyCN CLI v${VERSION} — Polymorphic UI Component Ecosystem
 
 Usage:
   polycn init [--style <style>] [--registry <url>] [--ui-dir <path>]
-  polycn add <components...> [--style <style>] [--overwrite] [--yes] [--dry-run]
-  polycn switch <style> [--yes] [--dry-run]
+  polycn add [components...] [--style <style>] [--overwrite] [--yes] [--dry-run]
+  polycn switch [style] [--yes] [--dry-run]
   polycn list [--registry <url>]
 
 Styles:
 ${STYLES.map((s) => `  - ${s.padEnd(10)} ${STYLE_DESCRIPTIONS[s]}`).join("\n")}
 
 Examples:
-  pnpm dlx polycn init --style brutal
+  pnpm dlx polycn init
+  pnpm dlx polycn add
   pnpm dlx polycn add button card input-group
+  pnpm dlx polycn switch
   pnpm dlx polycn switch crystal
   pnpm dlx polycn list
+
+Website: https://polycn.vercel.app
+Docs:    https://polycn.vercel.app/docs
+GitHub:  https://github.com/nickfrostech/polycn
 `)
 }
 
-async function promptForStyle(defaultStyle: StyleId = "default"): Promise<StyleId> {
+async function promptForStyle(
+  message: string,
+  initialValue: StyleId = "default",
+  currentStyle?: StyleId
+): Promise<StyleId | null> {
   if (!process.stdin.isTTY) {
-    return defaultStyle
+    return initialValue
   }
 
-  const rl = readline.createInterface({
-    input: process.stdin,
-    output: process.stdout,
+  const chosen = await select<StyleId>({
+    message,
+    initialValue,
+    options: STYLES.map((s) => ({
+      value: s,
+      label: s.charAt(0).toUpperCase() + s.slice(1),
+      hint:
+        currentStyle === s
+          ? `${STYLE_DESCRIPTIONS[s]} (current)`
+          : STYLE_DESCRIPTIONS[s],
+    })),
   })
 
-  try {
-    console.log("\nChoose your PolyCN design style:")
-    STYLES.forEach((s, idx) => {
-      console.log(`  ${idx + 1}. ${s.padEnd(10)} ${STYLE_DESCRIPTIONS[s]}`)
-    })
-    const answer = (
-      await rl.question(`\nSelect style (1-${STYLES.length} or name) [${defaultStyle}]: `)
-    )
-      .trim()
-      .toLowerCase()
+  if (isCancel(chosen)) {
+    cancel("Operation cancelled.")
+    return null
+  }
 
-    if (!answer) return defaultStyle
-    const num = Number(answer)
-    if (Number.isInteger(num) && num >= 1 && num <= STYLES.length) {
-      return STYLES[num - 1]
-    }
-    if (isValidStyle(answer)) {
-      return answer
-    }
-    console.log(`Unknown style "${answer}", using "${defaultStyle}".`)
-    return defaultStyle
-  } finally {
-    rl.close()
+  return chosen
+}
+
+async function fetchCatalog(registry: string): Promise<CatalogComponent[] | null> {
+  try {
+    const res = await fetch(`${normalizeRegistryUrl(registry)}/index.json`)
+    if (!res.ok) return null
+    const data = (await res.json()) as { components?: CatalogComponent[] }
+    if (!Array.isArray(data.components)) return null
+    return data.components
+  } catch {
+    return null
   }
 }
 
-async function handleInit(cwd: string, flags: Record<string, string | boolean>): Promise<number> {
+async function handleInit(
+  cwd: string,
+  flags: Record<string, string | boolean>
+): Promise<number> {
   const existing = readConfig(cwd)
   let style: StyleId = existing?.style ?? "default"
 
+  if (!flags.yes && process.stdin.isTTY) {
+    intro(`PolyCN CLI v${VERSION}`)
+  }
+
   if (typeof flags.style === "string" && flags.style.length > 0) {
     if (!isValidStyle(flags.style)) {
-      console.error(
+      log.error(
         `Invalid style "${flags.style}". Available styles: ${STYLES.join(", ")}`
       )
       return 1
     }
     style = flags.style
   } else if (!flags.yes) {
-    style = await promptForStyle(style)
+    const picked = await promptForStyle(
+      "Choose your PolyCN design style",
+      style,
+      existing?.style
+    )
+    if (!picked) return 0
+    style = picked
   }
 
   const registry = normalizeRegistryUrl(
@@ -146,44 +187,42 @@ async function handleInit(cwd: string, flags: Record<string, string | boolean>):
     detectUiDir(cwd)
 
   if (flags.dryRun) {
-    console.log(`[dry-run] Would write ${CONFIG_FILENAME}:`, {
-      style,
-      registry,
-      uiDir,
-    })
+    log.info(
+      `[dry-run] Would write ${CONFIG_FILENAME}: style=${style}, registry=${registry}, uiDir=${uiDir}`
+    )
     return 0
   }
 
   const writtenPath = writeConfig(cwd, { style, registry, uiDir })
   const updatedComponentsJson = registerPolycnInComponentsJson(cwd, registry)
 
-  console.log(`\nInitialized PolyCN in ${writtenPath}`)
-  console.log(`  style:    ${style}`)
-  console.log(`  registry: ${registry}`)
-  console.log(`  uiDir:    ${uiDir}`)
-  if (updatedComponentsJson) {
-    console.log(`  Updated components.json with @polycn registry namespace.`)
-  }
-  console.log(`\nNext: polycn add button card input`)
+  note(
+    [
+      `Config:   ${writtenPath}`,
+      `Style:    ${style}`,
+      `Registry: ${registry}`,
+      `UI Dir:   ${uiDir}`,
+      ...(updatedComponentsJson
+        ? ["Namespace: registered @polycn in components.json"]
+        : []),
+    ].join("\n"),
+    "Initialized PolyCN"
+  )
+  outro("Next: run `polycn add` to pick components interactively.")
   return 0
 }
 
-function handleAdd(
+async function handleAdd(
   cwd: string,
-  components: string[],
+  initialComponents: string[],
   flags: Record<string, string | boolean>
-): number {
-  if (components.length === 0) {
-    console.error("Please specify at least one component to add. Example: polycn add button card")
-    return 1
-  }
-
+): Promise<number> {
   const config = readConfig(cwd)
   const requestedStyle =
     (typeof flags.style === "string" && flags.style) || config?.style || "default"
 
   if (!isValidStyle(requestedStyle)) {
-    console.error(
+    log.error(
       `Invalid style "${requestedStyle}". Available styles: ${STYLES.join(", ")}`
     )
     return 1
@@ -194,6 +233,60 @@ function handleAdd(
       config?.registry ||
       DEFAULT_REGISTRY
   )
+  const uiDir =
+    (typeof flags.uiDir === "string" && flags.uiDir) ||
+    config?.uiDir ||
+    detectUiDir(cwd)
+
+  let components = initialComponents
+
+  if (components.length === 0) {
+    if (!process.stdin.isTTY) {
+      log.error(
+        "Please specify at least one component to add. Example: polycn add button card"
+      )
+      return 1
+    }
+
+    intro(`PolyCN Add (${requestedStyle})`)
+    const s = spinner()
+    s.start(`Loading components from ${registry}`)
+    const catalog = await fetchCatalog(registry)
+    s.stop(
+      catalog
+        ? `Loaded ${catalog.length} components`
+        : "Could not load remote catalog"
+    )
+
+    if (!catalog || catalog.length === 0) {
+      log.error(
+        `Could not fetch ${registry}/index.json. Pass component names directly, e.g. polycn add button card`
+      )
+      return 1
+    }
+
+    const installedSet = new Set(findInstalledComponents(cwd, uiDir))
+    const sorted = [...catalog].sort((a, b) => a.name.localeCompare(b.name))
+
+    const picked = await autocompleteMultiselect<string>({
+      message: `Select components to install (style: ${requestedStyle})`,
+      placeholder: "Type to filter, Space to select, Enter to install",
+      required: true,
+      maxItems: 12,
+      options: sorted.map((c) => ({
+        value: c.name,
+        label: c.title ? `${c.name} (${c.title})` : c.name,
+        hint: installedSet.has(c.name) ? "installed" : undefined,
+      })),
+    })
+
+    if (isCancel(picked)) {
+      cancel("Operation cancelled.")
+      return 0
+    }
+
+    components = picked
+  }
 
   return runShadcnAdd({
     cwd,
@@ -206,32 +299,42 @@ function handleAdd(
   })
 }
 
-async function fetchCatalogComponents(registry: string): Promise<Set<string> | null> {
-  try {
-    const res = await fetch(`${normalizeRegistryUrl(registry)}/index.json`)
-    if (!res.ok) return null
-    const data = (await res.json()) as { components?: { name: string }[] }
-    if (!Array.isArray(data.components)) return null
-    return new Set(data.components.map((c) => c.name))
-  } catch {
-    return null
-  }
-}
-
 async function handleSwitch(
   cwd: string,
   positionals: string[],
   flags: Record<string, string | boolean>
 ): Promise<number> {
-  const targetStyle = positionals[0]
-  if (!targetStyle || !isValidStyle(targetStyle)) {
-    console.error(
-      `Please provide a valid target style: ${STYLES.join(", ")}\nExample: polycn switch crystal`
+  const config = readConfig(cwd)
+  const currentStyle = config?.style
+  let targetStyle: StyleId
+
+  if (positionals[0]) {
+    if (!isValidStyle(positionals[0])) {
+      log.error(
+        `Invalid style "${positionals[0]}". Available styles: ${STYLES.join(", ")}`
+      )
+      return 1
+    }
+    targetStyle = positionals[0]
+  } else {
+    if (!process.stdin.isTTY) {
+      log.error(
+        `Please provide a target style: ${STYLES.join(", ")}\nExample: polycn switch crystal`
+      )
+      return 1
+    }
+    intro(`PolyCN Style Switch`)
+    const suggested =
+      STYLES.find((s) => s !== currentStyle) ?? "default"
+    const picked = await promptForStyle(
+      "Choose the target design style to hot-swap into",
+      suggested,
+      currentStyle
     )
-    return 1
+    if (!picked) return 0
+    targetStyle = picked
   }
 
-  const config = readConfig(cwd)
   const registry = normalizeRegistryUrl(
     (typeof flags.registry === "string" && flags.registry) ||
       config?.registry ||
@@ -244,25 +347,30 @@ async function handleSwitch(
 
   const installed = findInstalledComponents(cwd, uiDir)
   if (installed.length === 0) {
-    console.log(`No installed .tsx components found in "${uiDir}".`)
+    log.info(`No installed .tsx components found in "${uiDir}".`)
     if (!flags.dryRun) {
       writeConfig(cwd, { style: targetStyle, registry, uiDir })
-      console.log(`Updated ${CONFIG_FILENAME} default style to "${targetStyle}".`)
+      outro(`Updated ${CONFIG_FILENAME} default style to "${targetStyle}".`)
     }
     return 0
   }
 
-  const catalog = await fetchCatalogComponents(registry)
-  const matching = catalog
-    ? installed.filter((name) => catalog.has(name))
+  const s = spinner()
+  s.start(`Checking installed components against ${registry}`)
+  const catalog = await fetchCatalog(registry)
+  s.stop("Catalog synced")
+
+  const catalogNames = catalog ? new Set(catalog.map((c) => c.name)) : null
+  const matching = catalogNames
+    ? installed.filter((name) => catalogNames.has(name))
     : installed
 
   if (matching.length === 0) {
-    console.log(`No PolyCN components matched in "${uiDir}".`)
+    log.info(`No PolyCN components matched in "${uiDir}".`)
     return 0
   }
 
-  console.log(
+  log.step(
     `Switching ${matching.length} component(s) in "${uiDir}" to "${targetStyle}": ${matching.join(", ")}`
   )
 
@@ -271,20 +379,23 @@ async function handleSwitch(
     style: targetStyle,
     registry,
     components: matching,
-    yes: Boolean(flags.yes),
+    yes: true,
     overwrite: true,
     dryRun: Boolean(flags.dryRun),
   })
 
   if (exitCode === 0 && !flags.dryRun) {
     writeConfig(cwd, { style: targetStyle, registry, uiDir })
-    console.log(`\nSwitched active style in ${CONFIG_FILENAME} to "${targetStyle}".`)
+    outro(`Switched active style in ${CONFIG_FILENAME} to "${targetStyle}".`)
   }
 
   return exitCode
 }
 
-async function handleList(cwd: string, flags: Record<string, string | boolean>): Promise<number> {
+async function handleList(
+  cwd: string,
+  flags: Record<string, string | boolean>
+): Promise<number> {
   const config = readConfig(cwd)
   const registry = normalizeRegistryUrl(
     (typeof flags.registry === "string" && flags.registry) ||
@@ -298,9 +409,9 @@ async function handleList(cwd: string, flags: Record<string, string | boolean>):
     console.log(`  - ${s.padEnd(10)} ${STYLE_DESCRIPTIONS[s]}${marker}`)
   }
 
-  const catalog = await fetchCatalogComponents(registry)
+  const catalog = await fetchCatalog(registry)
   if (catalog) {
-    const list = [...catalog].sort()
+    const list = catalog.map((c) => c.name).sort()
     console.log(`\nComponents from ${registry} (${list.length}):`)
     console.log(`  ${list.join(", ")}`)
   } else {
@@ -318,12 +429,12 @@ async function main(): Promise<void> {
 
   if (flags.version) {
     console.log(VERSION)
-    process.exit(0)
+    return
   }
 
   if (flags.help || !command) {
     printHelp()
-    process.exit(0)
+    return
   }
 
   let code = 0
@@ -332,7 +443,7 @@ async function main(): Promise<void> {
       code = await handleInit(cwd, flags)
       break
     case "add":
-      code = handleAdd(cwd, positionals, flags)
+      code = await handleAdd(cwd, positionals, flags)
       break
     case "switch":
       code = await handleSwitch(cwd, positionals, flags)
@@ -341,14 +452,14 @@ async function main(): Promise<void> {
       code = await handleList(cwd, flags)
       break
     default:
-      console.error(`Unknown command "${command}". Run "polycn --help" for usage.`)
+      log.error(`Unknown command "${command}". Run "polycn --help" for usage.`)
       code = 1
   }
 
-  process.exit(code)
+  process.exitCode = code
 }
 
 main().catch((err) => {
-  console.error(err)
-  process.exit(1)
+  console.error(err instanceof Error ? err.message : String(err))
+  process.exitCode = 1
 })

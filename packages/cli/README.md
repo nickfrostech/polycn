@@ -1,13 +1,13 @@
 <div align="center">
-  <a href="https://github.com/nickfrostech/polycn">
-    <img src="https://raw.githubusercontent.com/nickfrostech/polycn/main/playground/public/logo.png" alt="PolyCN Logo" width="84" height="84" />
+  <a href="https://polycn.vercel.app">
+    <img src="https://polycn.vercel.app/logo.png" alt="PolyCN Logo" width="84" height="84" />
   </a>
 
   <h1>polycn</h1>
 
   <p>
-    <strong>One component contract. Different design styles.</strong><br />
-    Zero-dependency CLI to install and hot-swap polymorphic UI components across Minimal, Glassmorphism, Neobrutalism, Gamified &amp; more.
+    <strong>One Base UI component contract. Different design styles.</strong><br />
+    Zero-dependency CLI to install and hot-swap 68 shadcn-compatible UI components across Minimal, Glassmorphism, Neobrutalism, Gamified &amp; community styles.
   </p>
 
   <p>
@@ -17,8 +17,8 @@
     <a href="https://www.npmjs.com/package/polycn">
       <img src="https://img.shields.io/npm/dm/polycn?style=flat-square&color=18181b&label=downloads" alt="npm downloads" />
     </a>
-    <a href="https://github.com/nickfrostech/polycn">
-      <img src="https://img.shields.io/badge/components-68%20%C3%97%205%20styles-18181b?style=flat-square" alt="68 components x 5 styles" />
+    <a href="https://polycn.vercel.app/components">
+      <img src="https://img.shields.io/badge/components-68%20%C3%97%205%2B%20styles-18181b?style=flat-square" alt="68 components x 5+ styles" />
     </a>
     <a href="https://base-ui.com">
       <img src="https://img.shields.io/badge/primitives-Base%20UI-18181b?style=flat-square" alt="Base UI" />
@@ -29,9 +29,17 @@
     <a href="https://nodejs.org">
       <img src="https://img.shields.io/badge/node-%3E%3D18-18181b?style=flat-square" alt="Node >= 18" />
     </a>
-    <a href="https://github.com/nickfrostech/polycn/blob/main/LICENSE">
+    <a href="https://github.com/nickfrostech/polycn">
       <img src="https://img.shields.io/badge/license-MIT-18181b?style=flat-square" alt="MIT License" />
     </a>
+  </p>
+
+  <p>
+    <a href="https://polycn.vercel.app"><strong>Website</strong></a> ·
+    <a href="https://polycn.vercel.app/docs">Docs</a> ·
+    <a href="https://polycn.vercel.app/components">Components</a> ·
+    <a href="https://polycn.vercel.app/examples">Examples</a> ·
+    <a href="https://github.com/nickfrostech/polycn">GitHub</a>
   </p>
 </div>
 
@@ -81,9 +89,9 @@ pnpm dlx polycn init --registry https://your-domain.com/r
 
 ---
 
-## Built-In Design Styles
+## Design Styles
 
-Every component keeps identical React props, slots, and `@base-ui/react` accessibility semantics across all styles:
+Every component keeps identical React props, slots, and `@base-ui/react` accessibility semantics across every style:
 
 | Style ID | Category | Visual Direction |
 | :--- | :--- | :--- |
@@ -122,6 +130,10 @@ Pair PolyCN's `<Empty />` and onboarding surfaces with [**Esvigy**](https://esvi
 
 ## Links
 
+- **Website:** https://polycn.vercel.app
+- **Docs:** https://polycn.vercel.app/docs
+- **Components:** https://polycn.vercel.app/components
+- **Examples:** https://polycn.vercel.app/examples
 - **GitHub:** https://github.com/nickfrostech/polycn
-- **Contributing a Style:** https://github.com/nickfrostech/polycn/blob/main/CONTRIBUTING.md
+- **Contribute a Style:** https://polycn.vercel.app/docs/contributing
 - **License:** MIT © [Nick Frost](https://github.com/nickfrostech)
