@@ -19,7 +19,7 @@ export const STYLE_DESCRIPTIONS: Record<StyleId, string> = {
   vanguard: "Tactical HUD chamfers & laser glow",
 }
 
-export const DEFAULT_REGISTRY = "https://polycn.dev/r"
+export const DEFAULT_REGISTRY = "https://polycn.vercel.app/r"
 export const CONFIG_FILENAME = "polycn.json"
 
 export interface PolycnConfig {

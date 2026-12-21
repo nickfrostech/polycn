@@ -275,7 +275,7 @@ export default function ComponentsPage({
   const isSourceLoading = loadedSource?.key !== sourceKey
 
   const polycnCmd = `pnpm dlx polycn add ${activeComponent.id}`
-  const shadcnCmd = `pnpm dlx shadcn@latest add https://polycn.dev/r/${style}/${activeComponent.id}.json`
+  const shadcnCmd = `pnpm dlx shadcn@latest add https://polycn.vercel.app/r/${style}/${activeComponent.id}.json`
   const aiPrompt = `Install and use the PolyCN ${activeComponent.title} component in the "${style}" design style:
 
 1. Run: pnpm dlx polycn add ${activeComponent.id} --style ${style}

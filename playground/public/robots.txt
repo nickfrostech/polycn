@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://polycn.dev/sitemap.xml
+Sitemap: https://polycn.vercel.app/sitemap.xml

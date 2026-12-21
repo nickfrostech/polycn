@@ -35,7 +35,7 @@ function mergeCssRules(
 
 const DEFAULT_REGISTRY_BASE_URL =
   process.env.POLYCN_REGISTRY_URL?.trim().replace(/\/+$/, "") ||
-  "https://polycn.dev/r"
+  "https://polycn.vercel.app/r"
 
 export interface CompiledEntry {
   style: DesignStyle

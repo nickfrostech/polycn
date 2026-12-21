@@ -111,7 +111,7 @@ function main() {
   // 3. Write master registry index: dist/r/index.json
   const catalog = {
     name: "polycn",
-    homepage: "https://polycn.dev",
+    homepage: "https://polycn.vercel.app",
     repository: "https://github.com/nickfrostech/polycn",
     styles: styleCatalog,
     components: Object.values(COMPONENTS).map(({ schema }) => ({
@@ -145,7 +145,7 @@ function main() {
   const shadcnRegistry = {
     $schema: "https://ui.shadcn.com/schema/registry.json",
     name: "polycn",
-    homepage: "https://polycn.dev",
+    homepage: "https://polycn.vercel.app",
     items: entries.map((entry) => ({
       name: `${entry.style}/${entry.component}`,
       type: entry.registryItem.type,

@@ -461,7 +461,7 @@ pnpm dlx polycn switch brutal`}
               </p>
               <CodeBlock
                 filename="pnpm"
-                code="pnpm dlx shadcn@latest add https://polycn.dev/r/crystal/button.json"
+                code="pnpm dlx shadcn@latest add https://polycn.vercel.app/r/crystal/button.json"
               />
             </section>
 

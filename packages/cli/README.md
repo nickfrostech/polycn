@@ -102,7 +102,7 @@ PolyCN emits standard shadcn v3 static JSON, so you can also install directly vi
 ```json
 {
   "registries": {
-    "@polycn": "https://polycn.dev/r/{name}.json"
+    "@polycn": "https://polycn.vercel.app/r/{name}.json"
   }
 }
 ```
