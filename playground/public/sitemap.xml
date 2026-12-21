@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+  <url><loc>https://polycn.dev/</loc><priority>1.0</priority></url>
+  <url><loc>https://polycn.dev/docs</loc><priority>0.9</priority></url>
+  <url><loc>https://polycn.dev/docs/story</loc><priority>0.8</priority></url>
+  <url><loc>https://polycn.dev/docs/installation</loc><priority>0.9</priority></url>
+  <url><loc>https://polycn.dev/docs/theming</loc><priority>0.8</priority></url>
+  <url><loc>https://polycn.dev/docs/cli</loc><priority>0.8</priority></url>
+  <url><loc>https://polycn.dev/docs/contributing</loc><priority>0.8</priority></url>
+  <url><loc>https://polycn.dev/docs/esvigy</loc><priority>0.7</priority></url>
+  <url><loc>https://polycn.dev/components</loc><priority>0.9</priority></url>
+  <url><loc>https://polycn.dev/examples</loc><priority>0.9</priority></url>
+</urlset>
